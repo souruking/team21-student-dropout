@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data: raw file is downloaded manually
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+
+# Models
+models/*
+!models/.gitkeep
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# User's temporary files
+temp/
