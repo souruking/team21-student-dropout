@@ -24,6 +24,7 @@ pip install -r requirements.txt
 python scripts/make_split.py
 pytest -q
 ```
+Branches, pull requests and team rules: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Using the pipeline
 ```python
