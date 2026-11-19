@@ -30,9 +30,22 @@ SELECTORS = ("none", "mi", "rfecv", "l1")
 SK_VERSION = tuple(int(p) for p in sklearn.__version__.split(".")[:2])
 
 
-def build_preprocessor(stage: str, add_ratios: bool = True) -> ColumnTransformer:
+def build_preprocessor(
+    stage: str,
+    add_ratios: bool = True,
+    add_zero_flag: bool = False,
+    drop_cols: list | None = None,
+) -> ColumnTransformer:
+    drop_set = set(drop_cols or [])
     cols = config.stage_columns(stage)
-    numeric = cols["numeric"] + (RatioFeatures.new_columns(stage) if add_ratios else [])
+    nominal = [c for c in cols["nominal"] if c not in drop_set]
+    binary = [c for c in cols["binary"] if c not in drop_set]
+    numeric = [c for c in cols["numeric"] if c not in drop_set]
+
+    if add_ratios:
+        numeric = numeric + RatioFeatures.new_columns(stage, add_zero_flag=False)
+        if add_zero_flag:
+            binary = binary + RatioFeatures.zero_flag_columns(stage)
 
     nominal_pipe = SkPipeline(
         [
@@ -49,8 +62,8 @@ def build_preprocessor(stage: str, add_ratios: bool = True) -> ColumnTransformer
     )
     return ColumnTransformer(
         [
-            ("nominal", nominal_pipe, cols["nominal"]),
-            ("binary", binary_pipe, cols["binary"]),
+            ("nominal", nominal_pipe, nominal),
+            ("binary", binary_pipe, binary),
             ("numeric", numeric_pipe, numeric),
         ],
         verbose_feature_names_out=False,
@@ -67,11 +80,11 @@ def build_selector(method: str = "none", k: int = 30):
     if method == "rfecv":
         return RFECV(
             estimator=LogisticRegression(max_iter=2000),
-            step=1,
+            step=5,
             min_features_to_select=5,
             scoring=config.SCORING,
             cv=StratifiedKFold(3, shuffle=True, random_state=config.RANDOM_STATE),
-            n_jobs=-1,
+            n_jobs=1,
         )
     if method == "l1":
         l1 = {"l1_ratio": 1.0} if SK_VERSION >= (1, 8) else {"penalty": "l1"}
@@ -99,16 +112,23 @@ def build_pipeline(
     k: int = 30,
     sampler: str = "none",  # "none" | "smotenc"
     add_ratios: bool = True,
+    add_zero_flag: bool = False,
     group_rare: bool = True,
     rare_min_freq: float = 0.01,
+    drop_cols: list | None = None,
 ):
+    drop_set = set(drop_cols or [])
     cols = config.stage_columns(stage)
-    steps = [("select", ColumnSelector(cols["all"]))]
+    all_cols = [c for c in cols["all"] if c not in drop_set]
+    nominal_cols = [c for c in cols["nominal"] if c not in drop_set]
+    binary_cols = [c for c in cols["binary"] if c not in drop_set]
+
+    steps = [("select", ColumnSelector(all_cols))]
 
     steps.append(
         (
             "rare",
-            RareCategoryGrouper(cols["nominal"], rare_min_freq)
+            RareCategoryGrouper(nominal_cols, rare_min_freq)
             if group_rare
             else "passthrough",
         )
@@ -119,10 +139,8 @@ def build_pipeline(
             raise ImportError(
                 "sampler='smotenc' needs imbalanced-learn: pip install imbalanced-learn"
             )
-        categorical = (
-            cols["nominal"] + cols["binary"]
-        )  # keep flags 0/1 in synthetic rows
-        cat_idx = [i for i, c in enumerate(cols["all"]) if c in categorical]
+        categorical = nominal_cols + binary_cols
+        cat_idx = [i for i, c in enumerate(all_cols) if c in categorical]
         steps.append(
             (
                 "smote",
@@ -132,8 +150,12 @@ def build_pipeline(
     elif sampler != "none":
         raise ValueError(f"sampler must be 'none' or 'smotenc', got {sampler!r}")
 
-    steps.append(("ratios", RatioFeatures() if add_ratios else "passthrough"))
-    steps.append(("preprocess", build_preprocessor(stage, add_ratios)))
+    steps.append(
+        ("ratios", RatioFeatures(add_zero_flag=add_zero_flag) if add_ratios else "passthrough")
+    )
+    steps.append(
+        ("preprocess", build_preprocessor(stage, add_ratios, add_zero_flag, drop_cols))
+    )
     steps.append(("select_features", build_selector(selector, k)))
     steps.append(("model", model if model is not None else default_model()))
     return Pipeline(steps)
