@@ -79,7 +79,9 @@ def build_selector(method: str = "none", k: int = 30):
         return SelectKBest(score_func=score, k=k)
     if method == "rfecv":
         return RFECV(
-            estimator=LogisticRegression(max_iter=2000),
+            estimator=LogisticRegression(
+                max_iter=2000, random_state=config.RANDOM_STATE
+            ),
             step=5,
             min_features_to_select=5,
             scoring=config.SCORING,
@@ -102,7 +104,11 @@ def build_selector(method: str = "none", k: int = 30):
 
 def default_model(class_weight=None):
     """Baseline: multinomial Logistic Regression, default params"""
-    return LogisticRegression(max_iter=2000, class_weight=class_weight)
+    return LogisticRegression(
+        max_iter=2000,
+        class_weight=class_weight,
+        random_state=config.RANDOM_STATE,
+    )
 
 
 def build_pipeline(
