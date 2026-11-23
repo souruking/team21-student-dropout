@@ -47,13 +47,12 @@ def _safe_ratio(num, den):
 
 
 class RatioFeatures(BaseEstimator, TransformerMixin):
-    """Add progress ratios for each semester present in X.
-
-    TODO(FE): finalise definitions + justification; test each with
-    evaluate.cv_evaluate before/after and log with evaluate.log_step.
-    """
+    """Add progress ratios (and optional zero-enrollment flags) per semester."""
 
     SEMESTERS = {"1st": "s1", "2nd": "s2"}
+
+    def __init__(self, add_zero_flag: bool = False):
+        self.add_zero_flag = add_zero_flag
 
     def fit(self, X, y=None):
         self.semesters_ = [
@@ -73,10 +72,21 @@ class RatioFeatures(BaseEstimator, TransformerMixin):
             X[f"{tag}_eval_pass_ratio"] = _safe_ratio(
                 X[f"{p} (approved)"], X[f"{p} (evaluations)"]
             )
+            if self.add_zero_flag:
+                X[f"{tag}_no_units_enrolled"] = (X[f"{p} (enrolled)"] == 0).astype(int)
         return X
 
     @classmethod
-    def new_columns(cls, stage: str) -> list:
+    def new_columns(cls, stage: str, add_zero_flag: bool = False) -> list:
         """Names of the columns this transformer adds at a given stage."""
         sems = {"enrollment": [], "sem1": ["s1"], "sem2": ["s1", "s2"]}[stage]
-        return [f"{t}_{n}" for t in sems for n in ("approved_ratio", "eval_pass_ratio")]
+        cols = [f"{t}_{n}" for t in sems for n in ("approved_ratio", "eval_pass_ratio")]
+        if add_zero_flag:
+            cols += [f"{t}_no_units_enrolled" for t in sems]
+        return cols
+
+    @classmethod
+    def zero_flag_columns(cls, stage: str) -> list:
+        """Names of the binary zero-enrollment indicator columns."""
+        sems = {"enrollment": [], "sem1": ["s1"], "sem2": ["s1", "s2"]}[stage]
+        return [f"{t}_no_units_enrolled" for t in sems]
