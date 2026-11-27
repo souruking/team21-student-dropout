@@ -17,6 +17,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from src import config
 from src.features import ColumnSelector, RareCategoryGrouper, RatioFeatures
 
+import pandas as pd
+
 try:  # imblearn's Pipeline applies samplers during fit only, never at predict time
     from imblearn.over_sampling import SMOTENC
     from imblearn.pipeline import Pipeline
@@ -122,6 +124,7 @@ def build_pipeline(
     group_rare: bool = True,
     rare_min_freq: float = 0.01,
     drop_cols: list | None = None,
+    memory: str | None = None,
 ):
     drop_set = set(drop_cols or [])
     cols = config.stage_columns(stage)
@@ -164,7 +167,7 @@ def build_pipeline(
     )
     steps.append(("select_features", build_selector(selector, k)))
     steps.append(("model", model if model is not None else default_model()))
-    return Pipeline(steps)
+    return Pipeline(steps, memory=memory)
 
 
 def selected_feature_names(fitted_pipe) -> list:
@@ -174,3 +177,9 @@ def selected_feature_names(fitted_pipe) -> list:
     if sel != "passthrough":
         names = names[sel.get_support()]
     return list(names)
+
+def transform_features(fitted_pipe, X) -> pd.DataFrame:
+    """Apply all preprocessing & feature selection steps (skipping SMOTE) for XGBoost eval_set or SHAP."""
+    X_trans = fitted_pipe[:-1].transform(X)
+    cols = selected_feature_names(fitted_pipe)
+    return pd.DataFrame(X_trans, columns=cols, index=getattr(X, "index", None))
