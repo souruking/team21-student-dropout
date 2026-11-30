@@ -1,5 +1,6 @@
 from functools import partial
 
+import pandas as pd
 import sklearn
 from sklearn.compose import ColumnTransformer
 from sklearn.feature_selection import (
@@ -17,8 +18,6 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from src import config
 from src.features import ColumnSelector, RareCategoryGrouper, RatioFeatures
 
-import pandas as pd
-
 try:  # imblearn's Pipeline applies samplers during fit only, never at predict time
     from imblearn.over_sampling import SMOTENC
     from imblearn.pipeline import Pipeline
@@ -32,13 +31,22 @@ SELECTORS = ("none", "mi", "rfecv", "l1")
 SK_VERSION = tuple(int(p) for p in sklearn.__version__.split(".")[:2])
 
 
+def _check_drop_cols(drop_cols) -> set:
+    """Return drop_cols as a set; fail loudly on names that are not real features."""
+    drop_set = set(drop_cols or [])
+    unknown = drop_set - set(config.ALL_FEATURES)
+    if unknown:
+        raise ValueError(f"drop_cols has unknown columns: {sorted(unknown)}")
+    return drop_set
+
+
 def build_preprocessor(
     stage: str,
     add_ratios: bool = True,
     add_zero_flag: bool = False,
     drop_cols: list | None = None,
 ) -> ColumnTransformer:
-    drop_set = set(drop_cols or [])
+    drop_set = _check_drop_cols(drop_cols)
     cols = config.stage_columns(stage)
     nominal = [c for c in cols["nominal"] if c not in drop_set]
     binary = [c for c in cols["binary"] if c not in drop_set]
@@ -72,8 +80,14 @@ def build_preprocessor(
     )
 
 
-def build_selector(method: str = "none", k: int = 30):
-    """Feature-selection step. Week 2 compares 'mi' vs 'rfecv' (proposal section 5)."""
+def build_selector(
+    method: str = "none", k: int = 30, rfecv_step: int = 1, rfecv_n_jobs: int = -1
+):
+    """Feature-selection step. Week 2 compares 'mi' vs 'rfecv' (proposal section 5).
+
+    rfecv_step / rfecv_n_jobs only affect method="rfecv". Defaults are the full
+    (slow) search; notebook 02 passes rfecv_step=5, rfecv_n_jobs=1 for speed.
+    """
     if method == "none":
         return "passthrough"
     if method == "mi":
@@ -84,11 +98,11 @@ def build_selector(method: str = "none", k: int = 30):
             estimator=LogisticRegression(
                 max_iter=2000, random_state=config.RANDOM_STATE
             ),
-            step=5,
+            step=rfecv_step,
             min_features_to_select=5,
             scoring=config.SCORING,
             cv=StratifiedKFold(3, shuffle=True, random_state=config.RANDOM_STATE),
-            n_jobs=1,
+            n_jobs=rfecv_n_jobs,
         )
     if method == "l1":
         l1 = {"l1_ratio": 1.0} if SK_VERSION >= (1, 8) else {"penalty": "l1"}
@@ -125,8 +139,16 @@ def build_pipeline(
     rare_min_freq: float = 0.01,
     drop_cols: list | None = None,
     memory: str | None = None,
+    rfecv_step: int = 1,
+    rfecv_n_jobs: int = -1,
 ):
-    drop_set = set(drop_cols or [])
+    """Assemble the leak-free pipeline for one prediction stage.
+
+    memory: folder for joblib caching of fitted steps (speeds up tuning when only
+    model__* params change). The cache does NOT notice edits to src/ code: clear
+    the folder after changing src/, or results come from the old code.
+    """
+    drop_set = _check_drop_cols(drop_cols)
     cols = config.stage_columns(stage)
     all_cols = [c for c in cols["all"] if c not in drop_set]
     nominal_cols = [c for c in cols["nominal"] if c not in drop_set]
@@ -160,12 +182,17 @@ def build_pipeline(
         raise ValueError(f"sampler must be 'none' or 'smotenc', got {sampler!r}")
 
     steps.append(
-        ("ratios", RatioFeatures(add_zero_flag=add_zero_flag) if add_ratios else "passthrough")
+        (
+            "ratios",
+            RatioFeatures(add_zero_flag=add_zero_flag) if add_ratios else "passthrough",
+        )
     )
     steps.append(
         ("preprocess", build_preprocessor(stage, add_ratios, add_zero_flag, drop_cols))
     )
-    steps.append(("select_features", build_selector(selector, k)))
+    steps.append(
+        ("select_features", build_selector(selector, k, rfecv_step, rfecv_n_jobs))
+    )
     steps.append(("model", model if model is not None else default_model()))
     return Pipeline(steps, memory=memory)
 
@@ -178,8 +205,9 @@ def selected_feature_names(fitted_pipe) -> list:
         names = names[sel.get_support()]
     return list(names)
 
+
 def transform_features(fitted_pipe, X) -> pd.DataFrame:
-    """Apply all preprocessing & feature selection steps (skipping SMOTE) for XGBoost eval_set or SHAP."""
+    """Model-ready features (SMOTE skipped). For eval_set use a train split, never X_test."""
     X_trans = fitted_pipe[:-1].transform(X)
     cols = selected_feature_names(fitted_pipe)
     return pd.DataFrame(X_trans, columns=cols, index=getattr(X, "index", None))

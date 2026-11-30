@@ -77,3 +77,24 @@ def test_smotenc_pipeline(fake_xy):
     X, y = fake_xy
     pipe = build_pipeline(stage="sem1", sampler="smotenc").fit(X, y)
     assert pipe.predict(X).shape == (len(X),)
+
+
+def test_drop_cols_rejects_unknown_names():
+    with pytest.raises(ValueError, match="unknown columns"):
+        build_pipeline(stage="sem1", drop_cols=["Internationl"])
+
+
+def test_drop_cols_removes_column_at_every_stage(fake_xy):
+    X, y = fake_xy
+    for stage in config.STAGES:
+        pipe = build_pipeline(stage=stage, drop_cols=["International"]).fit(X, y)
+        assert not any("International" in n for n in selected_feature_names(pipe))
+
+
+def test_rfecv_defaults_and_overrides():
+    from src.pipeline import build_selector
+
+    default = build_selector("rfecv")
+    assert (default.step, default.n_jobs) == (1, -1)
+    fast = build_selector("rfecv", rfecv_step=5, rfecv_n_jobs=1)
+    assert (fast.step, fast.n_jobs) == (5, 1)
