@@ -27,6 +27,21 @@ TARGET = "Target"
 CLASS_NAMES = ["Dropout", "Enrolled", "Graduate"]
 CLASS_TO_INT = {name: i for i, name in enumerate(CLASS_NAMES)}
 
+# Week 3+: feature setup chosen in notebook 02
+FINAL_FE = dict(
+    sampler="smotenc",
+    add_ratios=True,
+    add_zero_flag=True,
+    group_rare=True,
+    rare_min_freq=0.01,
+    drop_cols=["Educational special needs", "International", "Nacionality"],
+    selector="rfecv",
+    rfecv_step=5,
+    rfecv_n_jobs=1,
+)
+MODEL_STAGE = "sem1"
+CACHE_DIR = ROOT / "temp" / "pipe_cache"  # gitignored; clear after any change in src/
+
 # feature groups
 
 NOMINAL = [

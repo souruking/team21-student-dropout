@@ -173,7 +173,10 @@ def tuning_summary(
         f"mean_test_{metric}" if f"mean_test_{metric}" in results else "mean_test_score"
     )
     std_key = post_key.replace("mean_", "std_")
-    params = {k.removeprefix("model__"): v for k, v in search.best_params_.items()}
+    params = {
+        k.removeprefix("model__").removeprefix("estimator__"): v
+        for k, v in search.best_params_.items()
+    }
     return {
         "model": name,
         f"pre_tuning_cv_{metric}": pre_tuning[f"{metric}_mean"],
