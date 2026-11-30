@@ -1,0 +1,5 @@
+model,pre_tuning_cv_f1_macro,post_tuning_cv_f1_macro,post_tuning_std,gain,n_candidates,grid_size,tuning_time_s,best_params
+Logistic Regression (baseline),0.681,,,,0,,0.0,defaults (not tuned)
+Random Forest,0.6812,0.6881,0.023,0.0069,50,64.0,156.2,"{'n_estimators': 400, 'min_samples_leaf': 2, 'max_features': 'log2', 'max_depth': 30}"
+SVM (RBF),0.6823,0.6854,0.02,0.0031,50,60.0,467.6,"{'gamma': 0.003, 'C': 30}"
+XGBoost,0.6679,0.6953,0.0236,0.0274,50,81.0,75.9,"{'subsample': 0.7, 'max_depth': 3, 'learning_rate': 0.1, 'colsample_bytree': 0.85, 'n_estimators (early stopping)': 230}"
