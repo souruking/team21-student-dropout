@@ -1,0 +1,7 @@
+step,Week 3 model (SMOTE-NC),Final model (class weights),what changes
+Raw dataset columns (features),36,36,UCI file without the target
+Available at the sem1 stage,30,30,minus the 6 second-semester columns
+After dropping low-variance columns,27,27,"minus Educational special needs, International, Nacionality"
+After feature engineering,30,30,"plus s1_approved_ratio, s1_eval_pass_ratio, s1_no_units_enrolled"
+After rare grouping + one-hot encoding,99,99,nominal codes become 0/1 columns; codes < 1% merged into 'Other'
+Model inputs after RFECV,84,79,RFECV is refitted with each model's training data (with or without SMOTE-NC rows)
