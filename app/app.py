@@ -11,6 +11,7 @@ Code labels: app/code_labels.json (UCI dataset 697 variable descriptions).
 
 import json
 import sys
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,6 +108,11 @@ GROUPS = {
 @st.cache_resource
 def load_model():
     return model_io.load_model()
+
+
+@st.cache_resource
+def plot_lock() -> threading.Lock:
+    return threading.Lock()
 
 
 @st.cache_data
@@ -383,9 +389,11 @@ with result_col:
 
 # full width, so the long input names stay readable on a projector
 st.subheader(f"SHAP explanation: what moves this student's {explain_cls} score")
-plt.figure(figsize=(10, 5.5))
-shap.plots.waterfall(shown, max_display=10, show=False)
-st.pyplot(plt.gcf(), clear_figure=True)
+with plot_lock():  # draw and render one chart at a time (see plot_lock)
+    fig = plt.figure(figsize=(10, 5.5))
+    shap.plots.waterfall(shown, max_display=10, show=False)
+    st.pyplot(fig, clear_figure=True)
+    plt.close(fig)
 with st.expander("How to read this chart"):
     st.markdown(
         f"The chart starts from the model's average score for **{explain_cls}** (E[f(X)], bottom) and adds "
