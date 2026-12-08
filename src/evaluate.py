@@ -14,7 +14,11 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
-from sklearn.model_selection import StratifiedKFold, cross_validate
+from sklearn.model_selection import (
+    RepeatedStratifiedKFold,
+    StratifiedKFold,
+    cross_validate,
+)
 
 from src import config
 
@@ -26,6 +30,13 @@ def get_cv() -> StratifiedKFold:
     """Explicit 5-fold stratified CV with shuffling (brief: do not rely on cv=5)."""
     return StratifiedKFold(
         n_splits=config.N_SPLITS, shuffle=True, random_state=config.RANDOM_STATE
+    )
+
+
+def get_repeated_cv(n_repeats: int = 5) -> RepeatedStratifiedKFold:
+    """5-fold stratified CV repeated n_repeats times."""
+    return RepeatedStratifiedKFold(
+        n_splits=config.N_SPLITS, n_repeats=n_repeats, random_state=config.RANDOM_STATE
     )
 
 
@@ -125,6 +136,33 @@ def cv_report(pipe, X, y, label: str = "", n_jobs: int = -1) -> dict:
         out[f"{key}_mean"] = round(float(scores.mean()), 4)
         out[f"{key}_std"] = round(float(scores.std()), 4)
     out["fit_time_s"] = round(float(res["fit_time"].mean()), 2)
+    return out
+
+
+def cv_folds(
+    pipe, X, y, cv=None, n_jobs: int = -1, params: dict | None = None
+) -> pd.DataFrame:
+    """Score of every fold for every metric (rows = folds, columns = metrics)."""
+    scorers = all_scorers()
+    res = cross_validate(
+        pipe,
+        X,
+        y,
+        cv=cv or get_cv(),
+        scoring=scorers,
+        n_jobs=n_jobs,
+        error_score="raise",
+        params=params,
+    )
+    return pd.DataFrame({key: res[f"test_{key}"] for key in scorers})
+
+
+def summarise_folds(folds: pd.DataFrame, label: str = "") -> dict:
+    """cv_folds output -> the same {metric}_mean / {metric}_std row as cv_report."""
+    out = {"model": label}
+    for key in folds.columns:
+        out[f"{key}_mean"] = round(float(folds[key].mean()), 4)
+        out[f"{key}_std"] = round(float(folds[key].std(ddof=0)), 4)
     return out
 
 

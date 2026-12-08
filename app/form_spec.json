@@ -1,0 +1,581 @@
+{
+ "input_columns": [
+  "Marital status",
+  "Application mode",
+  "Course",
+  "Previous qualification",
+  "Mother's qualification",
+  "Father's qualification",
+  "Mother's occupation",
+  "Father's occupation",
+  "Daytime/evening attendance",
+  "Displaced",
+  "Debtor",
+  "Tuition fees up to date",
+  "Gender",
+  "Scholarship holder",
+  "Application order",
+  "Previous qualification (grade)",
+  "Admission grade",
+  "Age at enrollment",
+  "Unemployment rate",
+  "Inflation rate",
+  "GDP",
+  "Curricular units 1st sem (credited)",
+  "Curricular units 1st sem (enrolled)",
+  "Curricular units 1st sem (evaluations)",
+  "Curricular units 1st sem (approved)",
+  "Curricular units 1st sem (grade)",
+  "Curricular units 1st sem (without evaluations)"
+ ],
+ "fields": {
+  "Marital status": {
+   "kind": "code",
+   "options": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    3
+   ],
+   "default": 1
+  },
+  "Application mode": {
+   "kind": "code",
+   "options": [
+    1,
+    17,
+    39,
+    43,
+    44,
+    7,
+    18,
+    42,
+    51,
+    16,
+    53,
+    15,
+    5,
+    10,
+    2,
+    57,
+    27,
+    26
+   ],
+   "default": 1
+  },
+  "Course": {
+   "kind": "code",
+   "options": [
+    9500,
+    9147,
+    9238,
+    9085,
+    9773,
+    9991,
+    9670,
+    9254,
+    171,
+    9070,
+    9003,
+    8014,
+    9853,
+    9119,
+    9130,
+    9556,
+    33
+   ],
+   "default": 9500
+  },
+  "Previous qualification": {
+   "kind": "code",
+   "options": [
+    1,
+    39,
+    19,
+    3,
+    12,
+    42,
+    40,
+    2,
+    6,
+    9,
+    38,
+    43,
+    4,
+    10,
+    5,
+    14,
+    15
+   ],
+   "default": 1
+  },
+  "Mother's qualification": {
+   "kind": "code",
+   "options": [
+    1,
+    37,
+    19,
+    38,
+    3,
+    34,
+    2,
+    4,
+    12,
+    5,
+    40,
+    9,
+    39,
+    41,
+    6,
+    29,
+    36,
+    10,
+    43,
+    42,
+    30,
+    14,
+    22,
+    11,
+    35,
+    26,
+    18,
+    44
+   ],
+   "default": 1
+  },
+  "Father's qualification": {
+   "kind": "code",
+   "options": [
+    37,
+    19,
+    1,
+    38,
+    3,
+    34,
+    2,
+    4,
+    12,
+    39,
+    5,
+    11,
+    36,
+    40,
+    30,
+    9,
+    29,
+    14,
+    6,
+    41,
+    10,
+    43,
+    22,
+    27,
+    42,
+    44,
+    35,
+    26,
+    25,
+    18,
+    31,
+    20
+   ],
+   "default": 37
+  },
+  "Mother's occupation": {
+   "kind": "code",
+   "options": [
+    9,
+    4,
+    5,
+    3,
+    2,
+    7,
+    0,
+    1,
+    6,
+    90,
+    8,
+    191,
+    99,
+    194,
+    141,
+    144,
+    192,
+    123,
+    151,
+    134,
+    143,
+    10,
+    175,
+    153,
+    122,
+    193,
+    173,
+    131,
+    152,
+    171,
+    132
+   ],
+   "default": 9
+  },
+  "Father's occupation": {
+   "kind": "code",
+   "options": [
+    9,
+    7,
+    5,
+    4,
+    3,
+    8,
+    10,
+    6,
+    2,
+    1,
+    0,
+    90,
+    99,
+    193,
+    171,
+    192,
+    163,
+    144,
+    175,
+    135,
+    194,
+    181,
+    151,
+    183,
+    123,
+    103,
+    152,
+    122,
+    172,
+    182,
+    102,
+    134,
+    141,
+    154,
+    131,
+    161,
+    153,
+    143,
+    112,
+    195,
+    101
+   ],
+   "default": 9
+  },
+  "Daytime/evening attendance": {
+   "kind": "code",
+   "options": [
+    1,
+    0
+   ],
+   "default": 1
+  },
+  "Displaced": {
+   "kind": "code",
+   "options": [
+    1,
+    0
+   ],
+   "default": 1
+  },
+  "Debtor": {
+   "kind": "code",
+   "options": [
+    0,
+    1
+   ],
+   "default": 0
+  },
+  "Tuition fees up to date": {
+   "kind": "code",
+   "options": [
+    1,
+    0
+   ],
+   "default": 1
+  },
+  "Gender": {
+   "kind": "code",
+   "options": [
+    0,
+    1
+   ],
+   "default": 0
+  },
+  "Scholarship holder": {
+   "kind": "code",
+   "options": [
+    0,
+    1
+   ],
+   "default": 0
+  },
+  "Application order": {
+   "kind": "int",
+   "min": 0,
+   "max": 9,
+   "default": 1
+  },
+  "Previous qualification (grade)": {
+   "kind": "float",
+   "min": 95,
+   "max": 190,
+   "default": 133.1
+  },
+  "Admission grade": {
+   "kind": "float",
+   "min": 95,
+   "max": 190,
+   "default": 126
+  },
+  "Age at enrollment": {
+   "kind": "int",
+   "min": 17,
+   "max": 70,
+   "default": 20
+  },
+  "Curricular units 1st sem (credited)": {
+   "kind": "int",
+   "min": 0,
+   "max": 20,
+   "default": 0
+  },
+  "Curricular units 1st sem (enrolled)": {
+   "kind": "int",
+   "min": 0,
+   "max": 26,
+   "default": 6
+  },
+  "Curricular units 1st sem (evaluations)": {
+   "kind": "int",
+   "min": 0,
+   "max": 45,
+   "default": 8
+  },
+  "Curricular units 1st sem (approved)": {
+   "kind": "int",
+   "min": 0,
+   "max": 26,
+   "default": 5
+  },
+  "Curricular units 1st sem (grade)": {
+   "kind": "float",
+   "min": 0,
+   "max": 18.875,
+   "default": 12.32
+  },
+  "Curricular units 1st sem (without evaluations)": {
+   "kind": "int",
+   "min": 0,
+   "max": 12,
+   "default": 0
+  }
+ },
+ "economy_columns": [
+  "Unemployment rate",
+  "Inflation rate",
+  "GDP"
+ ],
+ "economy_options": [
+  {
+   "Unemployment rate": 7.6,
+   "Inflation rate": 2.6,
+   "GDP": 0.32,
+   "n": 445
+  },
+  {
+   "Unemployment rate": 8.9,
+   "Inflation rate": 1.4,
+   "GDP": 3.51,
+   "n": 305
+  },
+  {
+   "Unemployment rate": 9.4,
+   "Inflation rate": -0.8,
+   "GDP": -3.12,
+   "n": 423
+  },
+  {
+   "Unemployment rate": 10.8,
+   "Inflation rate": 1.4,
+   "GDP": 1.74,
+   "n": 412
+  },
+  {
+   "Unemployment rate": 11.1,
+   "Inflation rate": 0.6,
+   "GDP": 2.02,
+   "n": 330
+  },
+  {
+   "Unemployment rate": 12.4,
+   "Inflation rate": 0.5,
+   "GDP": 1.79,
+   "n": 369
+  },
+  {
+   "Unemployment rate": 12.7,
+   "Inflation rate": 3.7,
+   "GDP": -1.7,
+   "n": 338
+  },
+  {
+   "Unemployment rate": 13.9,
+   "Inflation rate": -0.3,
+   "GDP": 0.79,
+   "n": 308
+  },
+  {
+   "Unemployment rate": 15.5,
+   "Inflation rate": 2.8,
+   "GDP": -4.06,
+   "n": 312
+  },
+  {
+   "Unemployment rate": 16.2,
+   "Inflation rate": 0.3,
+   "GDP": -0.92,
+   "n": 297
+  }
+ ],
+ "presets": {
+  "A: sat no first-semester exams": {
+   "values": {
+    "Marital status": 1,
+    "Application mode": 7,
+    "Course": 9500,
+    "Previous qualification": 3,
+    "Mother's qualification": 34,
+    "Father's qualification": 34,
+    "Mother's occupation": 0,
+    "Father's occupation": 0,
+    "Daytime/evening attendance": 1,
+    "Displaced": 0,
+    "Debtor": 0,
+    "Tuition fees up to date": 1,
+    "Gender": 0,
+    "Scholarship holder": 0,
+    "Application order": 1,
+    "Previous qualification (grade)": 140,
+    "Admission grade": 140,
+    "Age at enrollment": 28,
+    "Unemployment rate": 7.6,
+    "Inflation rate": 2.6,
+    "GDP": 0.32,
+    "Curricular units 1st sem (credited)": 0,
+    "Curricular units 1st sem (enrolled)": 7,
+    "Curricular units 1st sem (evaluations)": 0,
+    "Curricular units 1st sem (approved)": 0,
+    "Curricular units 1st sem (grade)": 0,
+    "Curricular units 1st sem (without evaluations)": 0
+   },
+   "true_outcome": "Dropout",
+   "test_row": 711
+  },
+  "B: strong start, nursing student": {
+   "values": {
+    "Marital status": 1,
+    "Application mode": 1,
+    "Course": 9500,
+    "Previous qualification": 1,
+    "Mother's qualification": 19,
+    "Father's qualification": 19,
+    "Mother's occupation": 5,
+    "Father's occupation": 6,
+    "Daytime/evening attendance": 1,
+    "Displaced": 0,
+    "Debtor": 0,
+    "Tuition fees up to date": 1,
+    "Gender": 0,
+    "Scholarship holder": 1,
+    "Application order": 1,
+    "Previous qualification (grade)": 143,
+    "Admission grade": 142.3,
+    "Age at enrollment": 18,
+    "Unemployment rate": 12.4,
+    "Inflation rate": 0.5,
+    "GDP": 1.79,
+    "Curricular units 1st sem (credited)": 0,
+    "Curricular units 1st sem (enrolled)": 7,
+    "Curricular units 1st sem (evaluations)": 7,
+    "Curricular units 1st sem (approved)": 7,
+    "Curricular units 1st sem (grade)": 13.797,
+    "Curricular units 1st sem (without evaluations)": 0
+   },
+   "true_outcome": "Enrolled",
+   "test_row": 346
+  },
+  "C: mixed first semester": {
+   "values": {
+    "Marital status": 1,
+    "Application mode": 17,
+    "Course": 9147,
+    "Previous qualification": 1,
+    "Mother's qualification": 3,
+    "Father's qualification": 38,
+    "Mother's occupation": 123,
+    "Father's occupation": 171,
+    "Daytime/evening attendance": 1,
+    "Displaced": 1,
+    "Debtor": 1,
+    "Tuition fees up to date": 1,
+    "Gender": 1,
+    "Scholarship holder": 0,
+    "Application order": 3,
+    "Previous qualification (grade)": 122,
+    "Admission grade": 116.1,
+    "Age at enrollment": 19,
+    "Unemployment rate": 8.9,
+    "Inflation rate": 1.4,
+    "GDP": 3.51,
+    "Curricular units 1st sem (credited)": 0,
+    "Curricular units 1st sem (enrolled)": 5,
+    "Curricular units 1st sem (evaluations)": 10,
+    "Curricular units 1st sem (approved)": 4,
+    "Curricular units 1st sem (grade)": 11,
+    "Curricular units 1st sem (without evaluations)": 0
+   },
+   "true_outcome": "Enrolled",
+   "test_row": 445
+  },
+  "D: on-track student": {
+   "values": {
+    "Marital status": 1,
+    "Application mode": 1,
+    "Course": 9238,
+    "Previous qualification": 1,
+    "Mother's qualification": 37,
+    "Father's qualification": 38,
+    "Mother's occupation": 9,
+    "Father's occupation": 8,
+    "Daytime/evening attendance": 1,
+    "Displaced": 1,
+    "Debtor": 0,
+    "Tuition fees up to date": 1,
+    "Gender": 0,
+    "Scholarship holder": 1,
+    "Application order": 1,
+    "Previous qualification (grade)": 165,
+    "Admission grade": 152.4,
+    "Age at enrollment": 18,
+    "Unemployment rate": 16.2,
+    "Inflation rate": 0.3,
+    "GDP": -0.92,
+    "Curricular units 1st sem (credited)": 0,
+    "Curricular units 1st sem (enrolled)": 6,
+    "Curricular units 1st sem (evaluations)": 8,
+    "Curricular units 1st sem (approved)": 6,
+    "Curricular units 1st sem (grade)": 15.5,
+    "Curricular units 1st sem (without evaluations)": 0
+   },
+   "true_outcome": "Graduate",
+   "test_row": 681
+  }
+ },
+ "built_from": "data/processed/train.csv (ranges, defaults); test.csv (presets)"
+}

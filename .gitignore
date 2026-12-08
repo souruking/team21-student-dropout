@@ -16,6 +16,8 @@ data/processed/*
 # Models
 models/*
 !models/.gitkeep
+!models/best_pipeline.joblib
+!models/model_card.json
 
 # OS / IDE
 .DS_Store

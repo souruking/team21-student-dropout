@@ -40,7 +40,13 @@ FINAL_FE = dict(
     rfecv_n_jobs=1,
 )
 MODEL_STAGE = "sem1"
-CACHE_DIR = ROOT / "temp" / "pipe_cache"  # gitignored; clear after any change in src/
+
+FINAL_MODEL = dict(
+    stage=MODEL_STAGE,
+    fe={**FINAL_FE, "sampler": "none"},
+    balanced_weights=True,
+)
+CACHE_DIR = ROOT / "temp" / "pipe_cache"
 
 # feature groups
 
